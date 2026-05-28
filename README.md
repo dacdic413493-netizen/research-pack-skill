@@ -97,6 +97,10 @@ Agent：[產出視覺化 HTML 報告]
 
 **CLI（5 分鐘，全自動）：** `notebooklm create` → `source add-research` → `ask --json` → HTML
 
+> 本技能的 CLI 路徑依賴於 **notebooklm-py**（[GitHub](https://github.com/teng-lin/notebooklm-py)），由 [teng-lin](https://github.com/teng-lin) 開發。這是一個社群維護的開源工具，使用未公開的 Google API，與 Google 無關。感謝作者的貢獻。
+>
+> 如不想安裝 CLI，可使用 GUI 手動路徑（下方說明），無需 notebooklm-py。
+
 **GUI（手動，逐步教學）：** Agent 提供資料來源網址 + 編號問題清單。你複製貼上到 notebooklm.google.com，把答案貼回來。
 
 ### 環境需求
