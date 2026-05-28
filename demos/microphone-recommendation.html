@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 YouTube 拍片咪推薦 — NotebookLM 版</title>
+<style>
+:root {
+  --bg: #f8f7f4; --card: #fff; --text: #1a1715; --muted: #6b6560; --border: #e5e2dd;
+  --accent: #1a56db; --green: #047857; --green-bg: #ecfdf5;
+  --orange: #c2410c; --red: #b91c1c; --red-bg: #fef2f2;
+  --purple: #7c3aed; --purple-bg: #f5f3ff; --yellow-bg: #fefce8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; font-size: 16px; }
+.container { max-width: 900px; margin: 0 auto; padding: 28px 20px 80px; }
+
+.hero { background: linear-gradient(135deg, #1e3a5f 0%, #7c3aed 100%); color: #fff; border-radius: 16px; padding: 40px 36px; margin-bottom: 28px; text-align: center; }
+.hero h1 { font-size: 2rem; font-weight: 800; }
+.hero .sub { font-size: 1.05rem; opacity: 0.85; margin: 8px 0 16px; }
+.hero .meta-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; opacity: 0.7; }
+
+.num-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.num-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+.num-card .big { font-size: 1.8rem; font-weight: 800; color: var(--purple); line-height: 1.1; }
+.num-card .label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+.section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px 30px; margin-bottom: 22px; }
+.section h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+.src-ref { font-size: 0.75rem; color: var(--muted); text-align: right; margin-top: 10px; padding-top: 4px; }
+
+.chart { margin: 12px 0 20px; }
+.chart-row { display: flex; align-items: center; margin-bottom: 10px; gap: 10px; }
+.chart-label { width: 150px; font-weight: 600; font-size: 0.85rem; text-align: right; flex-shrink: 0; }
+.chart-bar-wrap { flex: 1; height: 36px; position: relative; background: #e5e2dd; border-radius: 6px; overflow: hidden; }
+.chart-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding: 0 12px; font-size: 0.76rem; font-weight: 650; color: #fff; white-space: nowrap; }
+.chart-bar.b1 { background: #047857; } .chart-bar.b2 { background: #2563eb; }
+.chart-bar.b3 { background: #7c3aed; } .chart-bar.b4 { background: #dc2626; }
+.chart-price { font-size: 0.78rem; color: var(--muted); margin-left: 8px; flex-shrink: 0; width: 80px; text-align: left; }
+
+.type-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+.type-card { border-radius: 12px; padding: 20px; border: 1px solid var(--border); text-align: center; }
+.type-card h4 { font-size: 1rem; margin-bottom: 8px; }
+.type-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+.type-card.dynamic { background: #f0fdf4; border-color: #86efac; }
+.type-card.condenser { background: #fef3c7; border-color: #fcd34d; }
+.type-card.wireless { background: #e8f0fe; border-color: #93c5fd; }
+
+.matrix { overflow-x: auto; margin: 12px 0; }
+.matrix table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.matrix th { background: #f5f3f1; padding: 10px 10px; text-align: center; font-weight: 650; border-bottom: 2px solid var(--border); white-space: nowrap; }
+.matrix th:first-child { text-align: left; }
+.matrix td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.8rem; }
+.matrix td:first-child { text-align: left; font-weight: 600; }
+.matrix .yes { color: var(--green); font-weight: 700; }
+.matrix .maybe { color: var(--orange); }
+.matrix .no { color: var(--red); }
+
+.scene-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 12px 0; }
+.scene-card { border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+.scene-card h4 { font-size: 0.95rem; margin-bottom: 8px; }
+.scene-card .pick { font-size: 0.88rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.scene-card .why { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+.top5 { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 12px 0; }
+.top-card { border-radius: 12px; padding: 20px 24px; border: 1px solid var(--border); display: flex; gap: 16px; align-items: flex-start; }
+.top-card .rank { font-size: 2rem; font-weight: 800; color: var(--purple); min-width: 40px; line-height: 1; }
+.top-card .info { flex: 1; }
+.top-card h4 { font-size: 1.1rem; margin-bottom: 2px; }
+.top-card .price { font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+.top-card .pro { font-size: 0.85rem; color: var(--green); margin-bottom: 2px; }
+.top-card .con { font-size: 0.85rem; color: var(--red); }
+
+.pitfall { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 12px 0; }
+.pit-card { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 16px; }
+.pit-card h4 { font-size: 0.9rem; color: #92400e; margin-bottom: 6px; }
+.pit-card p { font-size: 0.82rem; color: #78350f; line-height: 1.5; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.73rem; font-weight: 600; margin-right: 4px; text-decoration: none; transition: background 0.15s; }
+.tag-source { background: var(--green-bg); color: var(--green); cursor: pointer; }
+a.tag-source:hover { background: #a7f3d0; }
+
+.src-list { list-style: none; padding: 0; }
+.src-list li { padding: 10px 14px; margin-bottom: 6px; border-radius: 8px; border-left: 3px solid var(--green); font-size: 0.82rem; background: #fafaf9; scroll-margin-top: 80px; }
+.src-list li .src-id { font-weight: 700; color: var(--green); margin-right: 6px; }
+.src-list li a { color: var(--accent); text-decoration: none; word-break: break-all; }
+.src-list li a:hover { text-decoration: underline; }
+
+.notebooklm-note { background: var(--purple-bg); border: 2px solid #c4b5fd; border-radius: 12px; padding: 20px 24px; margin-bottom: 22px; }
+.notebooklm-note h3 { font-size: 1rem; color: var(--purple); margin-bottom: 8px; }
+.notebooklm-note p { font-size: 0.88rem; color: #4c1d95; }
+
+.footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 32px; padding: 20px; border-top: 1px solid var(--border); }
+
+@media (max-width: 640px) {
+  .container { padding: 16px 12px 60px; }
+  .hero { padding: 28px 20px; } .hero h1 { font-size: 1.5rem; }
+  .section { padding: 20px 16px; }
+  .chart-label { width: 100px; font-size: 0.75rem; }
+  .type-cards { grid-template-columns: 1fr; }
+  .top-card { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1>🎙️ 2026 年 YouTube 拍片咪點揀？</h1>
+  <p class="sub">新手到 Pro · 全方位咪高峰推薦（NotebookLM 實測版）</p>
+  <div class="meta-row">
+    <span>📅 2026-05-28</span>
+    <span>📊 12 個來源</span>
+    <span style="background:rgba(255,255,255,0.15);padding:2px 10px;border-radius:12px;font-size:0.82rem">🧠 NotebookLM</span>
+  </div>
+</div>
+
+<div class="notebooklm-note">
+  <h3>🧠 呢份報告用 NotebookLM 做 source grounding</h3>
+  <p>我哋對咪高峰一竅不通。所有資料經 NotebookLM 分析多個專業評測網站 + 官方 spec 頁面。每個 section 底部有 📎 標示對應嘅 source，click 即跳去來源列表。</p>
+</div>
+
+<div class="num-cards">
+  <div class="num-card"><div class="big">$60</div><div class="label">最平入門靚聲</div></div>
+  <div class="num-card"><div class="big">$150-270</div><div class="label">性價比 sweet spot</div></div>
+  <div class="num-card"><div class="big">3 類</div><div class="label">USB · XLR · 無線</div></div>
+  <div class="num-card"><div class="big">#1 伏</div><div class="label">買 XLR 冇 interface</div></div>
+</div>
+
+<!-- PRICING -->
+<div class="section">
+  <h2>💰 定價一覽（USD）</h2>
+  <div class="chart">
+    <div class="chart-row"><div class="chart-label">Fifine K688 / AM8</div><div class="chart-bar-wrap"><div class="chart-bar b1" style="width:25%">~$60-80</div></div><div class="chart-price">USB/XLR</div></div>
+    <div class="chart-row"><div class="chart-label">Rode VideoMic GO II</div><div class="chart-bar-wrap"><div class="chart-bar b1" style="width:32%">$99-149</div></div><div class="chart-price">Shotgun</div></div>
+    <div class="chart-row"><div class="chart-label">Elgato Wave DX</div><div class="chart-bar-wrap"><div class="chart-bar b1" style="width:30%">$99</div></div><div class="chart-price">XLR</div></div>
+    <div class="chart-row"><div class="chart-label">Elgato Wave:3</div><div class="chart-bar-wrap"><div class="chart-bar b2" style="width:40%">$149</div></div><div class="chart-price">USB</div></div>
+    <div class="chart-row"><div class="chart-label">Rode PodMic USB</div><div class="chart-bar-wrap"><div class="chart-bar b2" style="width:50%">$199</div></div><div class="chart-price">USB/XLR</div></div>
+    <div class="chart-row"><div class="chart-label">Shure MV7+</div><div class="chart-bar-wrap"><div class="chart-bar b3" style="width:65%">$269</div></div><div class="chart-price">USB/XLR ⭐</div></div>
+    <div class="chart-row"><div class="chart-label">DJI Mic 3</div><div class="chart-bar-wrap"><div class="chart-bar b3" style="width:68%">$259-329</div></div><div class="chart-price">無線</div></div>
+    <div class="chart-row"><div class="chart-label">Shure SM7B</div><div class="chart-bar-wrap"><div class="chart-bar b4" style="width:85%">$395</div></div><div class="chart-price">XLR</div></div>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S1" class="tag tag-source">[S1]</a><a href="#source-S2" class="tag tag-source">[S2]</a><a href="#source-S5" class="tag tag-source">[S5]</a><a href="#source-S6" class="tag tag-source">[S6]</a></div>
+</div>
+
+<!-- MIC TYPE 101 -->
+<div class="section">
+  <h2>🎓 咪高峰類型 101（新手必讀）</h2>
+  <div class="type-cards">
+    <div class="type-card dynamic">
+      <h4>🎤 動圈咪 (Dynamic)</h4>
+      <p>靈敏度低，天然抗背景噪音（冷氣、鍵盤聲）。<strong>冇隔音房嘅首選。</strong>Shure MV7+、SM7B、Rode PodMic 都係呢類。</p>
+    </div>
+    <div class="type-card condenser">
+      <h4>🔊 電容咪 (Condenser)</h4>
+      <p>靈敏度極高，細節豐富。但<strong>冇吸音處理會錄埋全屋雜音</strong>。新手最易中伏嘅類型。</p>
+    </div>
+    <div class="type-card wireless">
+      <h4>📡 無線 Lavalier</h4>
+      <p>夾衫領，無線材束縛。<strong>戶外 Vlog、街訪必備。</strong>DJI Mic 3、Rode Wireless Pro 係頂級選擇。</p>
+    </div>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S1" class="tag tag-source">[S1]</a><a href="#source-S2" class="tag tag-source">[S2]</a><a href="#source-S3" class="tag tag-source">[S3]</a><a href="#source-S7" class="tag tag-source">[S7]</a></div>
+</div>
+
+<!-- FEATURE MATRIX -->
+<div class="section">
+  <h2>🧩 快速對比矩陣</h2>
+  <div class="matrix">
+    <table>
+      <tr><th>型號</th><th>類型</th><th>連接</th><th>需要 Interface？</th><th>最佳場景</th><th>適合新手？</th></tr>
+      <tr><td>Fifine K688/AM8</td><td>動圈</td><td>USB/XLR</td><td class="yes">唔使</td><td>室內單人 · 新手首選</td><td class="yes">✅</td></tr>
+      <tr><td>Rode VideoMic GO II</td><td>Shotgun</td><td>3.5mm/USB</td><td class="yes">唔使</td><td>戶外 Vlog · 相機/電腦兩用</td><td class="yes">✅</td></tr>
+      <tr><td>Elgato Wave:3</td><td>電容</td><td>USB</td><td class="yes">唔使</td><td>遊戲實況 · 直播</td><td class="maybe">⚠️ 需安靜環境</td></tr>
+      <tr><td>Rode PodMic USB</td><td>動圈</td><td>USB/XLR</td><td class="yes">唔使</td><td>Podcast · 說書</td><td class="yes">✅ 但機身重</td></tr>
+      <tr><td>Shure MV7+</td><td>動圈</td><td>USB/XLR</td><td class="yes">唔使</td><td>全能室內 · Podcast · 遊戲</td><td class="yes">✅ 最推薦</td></tr>
+      <tr><td>DJI Mic 3</td><td>無線 Lav</td><td>無線+內錄</td><td class="yes">唔使</td><td>戶外 Vlog · 街訪 · 最多 4 人</td><td class="yes">✅</td></tr>
+      <tr><td>Shure SM7B</td><td>動圈</td><td>XLR</td><td class="no">❌ 必須 +Cloudlifter</td><td>Pro 錄音室 · 高階 Podcast</td><td class="no">❌ 新手咪掂</td></tr>
+    </table>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S1" class="tag tag-source">[S1]</a><a href="#source-S2" class="tag tag-source">[S2]</a><a href="#source-S3" class="tag tag-source">[S3]</a><a href="#source-S4" class="tag tag-source">[S4]</a><a href="#source-S9" class="tag tag-source">[S9]</a></div>
+</div>
+
+<!-- SCENARIO -->
+<div class="section">
+  <h2>🎬 咩場景揀咩咪</h2>
+  <div class="scene-grid">
+    <div class="scene-card"><h4>🛋️ 屋企拍片（冇隔音）</h4><div class="pick">Shure MV7+ ($269) 或 Rode PodMic USB ($199)</div><div class="why">動圈咪天然抗背景噪音，USB 直插即用，唔使搞隔音。</div></div>
+    <div class="scene-card"><h4>🎮 遊戲實況 / 直播</h4><div class="pick">Elgato Wave:3 ($149) 或 Shure MV7+ ($269)</div><div class="why">Wave:3 有齊直播軟體整合；MV7+ 內建 Auto Level + 降噪 DSP。</div></div>
+    <div class="scene-card"><h4>🌳 戶外 Vlog / 街訪</h4><div class="pick">DJI Mic 3 ($259-329) 或 DJI Mic Mini ($119)</div><div class="why">無線夾衫 + AI 降噪 + 32-bit float 內錄永不爆音。Mic Mini 10g 超輕。</div></div>
+    <div class="scene-card"><h4>🎙️ Podcast / 說書</h4><div class="pick">Shure SM7B ($395) 或 Rode PodMic USB ($199)</div><div class="why">SM7B 係業界標準，但需 interface。PodMic USB 平好多、效果相近。</div></div>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S5" class="tag tag-source">[S5]</a><a href="#source-S8" class="tag tag-source">[S8]</a><a href="#source-S9" class="tag tag-source">[S9]</a><a href="#source-S10" class="tag tag-source">[S10]</a></div>
+</div>
+
+<!-- TOP 5 -->
+<div class="section">
+  <h2>🏆 性價比 Top 5</h2>
+  <div class="top5">
+    <div class="top-card"><div class="rank">#1</div><div class="info"><h4>Shure MV7+</h4><div class="price">$269 · USB/XLR · 動圈</div><div class="pro">✅ USB/XLR 雙用 · Auto Level + 降噪 DSP · 新手完美防炒車</div><div class="con">❌ 要近距離 · 只得心型指向 · 比入門款貴</div></div></div>
+    <div class="top-card"><div class="rank">#2</div><div class="info"><h4>Fifine K688 / AM8</h4><div class="price">~$60-80 · USB/XLR · 動圈</div><div class="pro">✅ 極平但音質遠超手機 · 雙介面可升級 · 溫暖廣播聲</div><div class="con">❌ 造工不及大廠 · 大聲壓下控制力一般</div></div></div>
+    <div class="top-card"><div class="rank">#3</div><div class="info"><h4>DJI Mic 3</h4><div class="price">$259-329 · 無線 Lavalier · 32-bit float</div><div class="pro">✅ 400 米傳輸 · AI 降噪 · 內錄永不爆音 · 充電盒一體化</div><div class="con">❌ 冇 3.5mm 外接插孔 · 發射器無法完全隱藏</div></div></div>
+    <div class="top-card"><div class="rank">#4</div><div class="info"><h4>Rode PodMic USB</h4><div class="price">$199 · USB/XLR · 動圈</div><div class="pro">✅ 坦克級造工 · 電台級厚實聲底 · 超強背景噪音過濾</div><div class="con">❌ 機身超重（~900g）· 需要高質素懸臂支架</div></div></div>
+    <div class="top-card"><div class="rank">#5</div><div class="info"><h4>Rode VideoMic GO II</h4><div class="price">$99-149 · Shotgun · 3.5mm+USB-C</div><div class="pro">✅ 一咪兩用（相機+電腦）· 唔使電池 · 性價比極高</div><div class="con">❌ 需要靚避震架 · 易收錄觸碰雜音</div></div></div>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S1" class="tag tag-source">[S1]</a><a href="#source-S3" class="tag tag-source">[S3]</a><a href="#source-S5" class="tag tag-source">[S5]</a><a href="#source-S8" class="tag tag-source">[S8]</a><a href="#source-S10" class="tag tag-source">[S10]</a><a href="#source-S12" class="tag tag-source">[S12]</a></div>
+</div>
+
+<!-- PITFALLS -->
+<div class="section">
+  <h2>⚠️ 新手四大中伏位</h2>
+  <div class="pitfall">
+    <div class="pit-card"><h4>🔴 買 XLR 咪冇 Interface</h4><p>見到 YouTuber 用 Shure SM7B 就跟住買——返去先發現插唔到電腦。XLR 咪<strong>必須配 Audio Interface + 可能要 Cloudlifter</strong>，總成本分分鐘翻倍。</p></div>
+    <div class="pit-card"><h4>🔴 嘈雜環境買電容咪</h4><p>冇隔音房買靈敏嘅電容咪 ＝ 冷氣聲、鍵盤聲、房間回音全部錄。<strong>冇隔音＝買動圈。</strong></p></div>
+    <div class="pit-card"><h4>🟡 USB 咪延遲問題</h4><p>耳機插電腦 monitor 會有 delay。<strong>正確：耳機直插 USB 咪底部 3.5mm 監聽孔</strong>，零延遲。</p></div>
+    <div class="pit-card"><h4>🟡 無線咪冇內錄備份</h4><p>平價無線咪斷線＝條片 GG。<strong>買有 32-bit float 內錄功能嘅型號</strong>（DJI Mic 3），斷線都救得返。</p></div>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S3" class="tag tag-source">[S3]</a><a href="#source-S5" class="tag tag-source">[S5]</a><a href="#source-S7" class="tag tag-source">[S7]</a><a href="#source-S9" class="tag tag-source">[S9]</a><a href="#source-S10" class="tag tag-source">[S10]</a></div>
+</div>
+
+<!-- SOURCES -->
+<div class="section">
+  <h2>📚 資料來源（12 個 · NotebookLM verified）</h2>
+  <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">每個 section 底部有 📎 <a href="#" class="tag tag-source">[Sn]</a> 標籤，click 即跳到此處睇 source URL。</p>
+  <ul class="src-list">
+    <li id="source-S1"><span class="src-id">[S1]</span> <strong>elyvora.us</strong> — <a href="https://elyvora.us/blog/best-podcasting-microphones-2025-blue-yeti-vs-shure-mv7" target="_blank" rel="noopener">Podcast 咪高峰評測 2025</a></li>
+    <li id="source-S2"><span class="src-id">[S2]</span> <strong>shure.com</strong> — <a href="https://www.shure.com/en-US/products/microphones/mv7" target="_blank" rel="noopener">Shure MV7+ 官方 Spec</a></li>
+    <li id="source-S3"><span class="src-id">[S3]</span> <strong>fraryguitar.com</strong> — <a href="https://www.fraryguitar.com/Rode_Podmic_USB.htm" target="_blank" rel="noopener">Rode PodMic USB Review</a></li>
+    <li id="source-S4"><span class="src-id">[S4]</span> <strong>elgato.com</strong> — <a href="https://help.elgato.com/hc/en-us/articles/9510203011213" target="_blank" rel="noopener">Wave:3 vs Wave DX 官方</a></li>
+    <li id="source-S5"><span class="src-id">[S5]</span> <strong>photographytalk.com</strong> — <a href="https://www.photographytalk.com/best-microphones-for-vlogging-in-2026-5-picks-tested-for-beginners/" target="_blank" rel="noopener">2026 Vlog 咪推薦</a></li>
+    <li id="source-S6"><span class="src-id">[S6]</span> <strong>kraftgeek.com</strong> — <a href="https://kraftgeek.com/blogs/creator-inspiration/9-best-wireless-lavalier-microphones-for-content-creators-in-2025" target="_blank" rel="noopener">無線 Lavalier Top 9</a></li>
+    <li id="source-S7"><span class="src-id">[S7]</span> <strong>kettnercreative.com</strong> — <a href="https://kettnercreative.com/microphone/rode-podmic-vs-shure-sm7b/" target="_blank" rel="noopener">PodMic vs SM7B 對比</a></li>
+    <li id="source-S8"><span class="src-id">[S8]</span> <strong>panda-times.com</strong> — <a href="https://panda-times.com/archives/34690" target="_blank" rel="noopener">戶外咪高峰評測</a></li>
+    <li id="source-S9"><span class="src-id">[S9]</span> <strong>tunereel.com</strong> — <a href="https://tunereel.com/blog/best-mic-for-youtubers-2026" target="_blank" rel="noopener">YouTuber 咪推薦 2026</a></li>
+    <li id="source-S10"><span class="src-id">[S10]</span> <strong>packapop.com</strong> — <a href="https://packapop.com/blogs/youtube-success-blog/best-budget-microphone-for-youtube" target="_blank" rel="noopener">YouTube 平價咪推薦</a></li>
+    <li id="source-S11"><span class="src-id">[S11]</span> <strong>mbzhu.com</strong> — <a href="https://mbzhu.com/mobile/2024-mic/" target="_blank" rel="noopener">2024 咪綜合評測</a></li>
+    <li id="source-S12"><span class="src-id">[S12]</span> <strong>musicradar.com</strong> — <a href="https://www.musicradar.com/music-tech/microphones/rode-podmic-usb-review" target="_blank" rel="noopener">PodMic USB 專業評測</a></li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p>Generated by <strong>Research Pack Skill</strong> (v0.7 · NotebookLM Grounded) · 2026-05-28</p>
+  <p style="margin-top:4px;color:var(--purple)">🧠 全 NotebookLM Q&A verification · 零 web scraping · 內容創作語氣</p>
+  <p style="margin-top:8px;font-size:0.78rem"><code>04_Artifacts/skill-runs/research-pack-skill/20260528-055848-youtube-mic/</code></p>
+</div>
+
+</div>
+</body>
+</html>

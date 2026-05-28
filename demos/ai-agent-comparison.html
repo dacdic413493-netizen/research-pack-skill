@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 工具性價比研究 2026 — NotebookLM 版</title>
+<style>
+:root {
+  --bg: #f8f7f4; --card: #fff; --text: #1a1715; --muted: #6b6560; --border: #e5e2dd;
+  --accent: #1a56db; --accent-light: #e8f0fe;
+  --green: #047857; --green-bg: #ecfdf5;
+  --orange: #c2410c; --orange-bg: #fff7ed;
+  --red: #b91c1c; --red-bg: #fef2f2;
+  --purple: #7c3aed; --purple-bg: #f5f3ff;
+  --cyan: #0891b2; --cyan-bg: #ecfeff;
+  --yellow: #a16207; --yellow-bg: #fefce8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', 'PingFang TC', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; font-size: 16px; }
+.container { max-width: 880px; margin: 0 auto; padding: 28px 20px 80px; }
+
+.hero { background: linear-gradient(135deg, #1e3a5f 0%, #1a56db 100%); color: #fff; border-radius: 16px; padding: 40px 36px; margin-bottom: 28px; text-align: center; }
+.hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em; }
+.hero .sub { font-size: 1.05rem; opacity: 0.85; margin-bottom: 16px; }
+.hero .meta-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; opacity: 0.7; }
+.hero .badge { display: inline-block; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; margin: 0 4px; }
+
+.num-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.num-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+.num-card .big { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.num-card .label { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+.section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px 30px; margin-bottom: 22px; }
+.section h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+
+.chart { margin: 12px 0 20px; }
+.chart-row { display: flex; align-items: center; margin-bottom: 10px; gap: 10px; }
+.chart-label { width: 120px; font-weight: 600; font-size: 0.88rem; text-align: right; flex-shrink: 0; }
+.chart-bar-wrap { flex: 1; display: flex; gap: 2px; height: 38px; min-width: 200px; }
+.chart-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding: 0 12px; font-size: 0.76rem; font-weight: 650; color: #fff; white-space: nowrap; overflow: hidden; }
+.chart-bar.free { background: #047857; } .chart-bar.low { background: #2563eb; }
+.chart-bar.mid { background: #7c3aed; } .chart-bar.high { background: #dc2626; }
+.chart-bar.var { background: #57534e; }
+.chart-extra { font-size: 0.78rem; color: var(--muted); margin-left: 6px; flex-shrink: 0; white-space: nowrap; }
+
+.matrix { overflow-x: auto; margin: 12px 0; }
+.matrix table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.matrix th { background: #f5f3f1; padding: 10px 10px; text-align: center; font-weight: 650; border-bottom: 2px solid var(--border); white-space: nowrap; }
+.matrix th:first-child { text-align: left; }
+.matrix td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.8rem; }
+.matrix td:first-child { text-align: left; font-weight: 600; }
+.matrix .yes { color: var(--green); font-weight: 700; }
+.matrix .limited { color: var(--orange); font-weight: 600; }
+.matrix .no { color: var(--red); }
+
+.rec-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 12px 0; }
+.rec-card { border-radius: 12px; padding: 22px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+.rec-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.rec-card.p1::before { background: var(--green); }
+.rec-card.p2::before { background: var(--accent); }
+.rec-card.p3::before { background: var(--purple); }
+.rec-card.p4::before { background: var(--orange); }
+.rec-card.p5::before { background: var(--cyan); }
+.rec-card .rec-who { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+.rec-card .rec-tool { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+.rec-card .rec-price { font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+.rec-card .rec-why { font-size: 0.88rem; line-height: 1.6; }
+.rec-card .rec-curve { font-size: 0.78rem; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.73rem; font-weight: 600; margin-right: 4px; text-decoration: none; }
+.tag-source { background: var(--green-bg); color: var(--green); cursor: pointer; transition: background 0.15s; }
+a.tag-source:hover { background: #a7f3d0; }
+.tag-judge { background: var(--orange-bg); color: var(--orange); }
+.tag-nb { background: var(--purple-bg); color: var(--purple); }
+
+.insight { border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; }
+.insight.i1 { background: var(--red-bg); border-left: 4px solid var(--red); }
+.insight.i2 { background: var(--green-bg); border-left: 4px solid var(--green); }
+.insight.i3 { background: var(--accent-light); border-left: 4px solid var(--accent); }
+.insight.i4 { background: var(--purple-bg); border-left: 4px solid var(--purple); }
+.insight strong { font-size: 0.95rem; }
+.insight p { font-size: 0.88rem; margin-top: 4px; color: #374151; }
+
+.gap-item { border-radius: 8px; padding: 12px 16px; font-size: 0.88rem; margin-bottom: 8px; }
+.gap-yellow { background: var(--yellow-bg); }
+
+.src-list { list-style: none; padding: 0; }
+.src-list li { padding: 10px 14px; margin-bottom: 6px; border-radius: 8px; border-left: 3px solid var(--green); font-size: 0.85rem; background: #fafaf9; scroll-margin-top: 80px; }
+.src-list li.nb { border-left-color: var(--purple); background: #faf5ff; }
+.src-list li .src-id { font-weight: 700; color: var(--green); }
+.src-list li.nb .src-id { color: var(--purple); }
+.src-list li .src-tier { font-size: 0.72rem; color: var(--muted); margin-left: 6px; }
+.src-list li a { color: var(--accent); text-decoration: none; }
+.src-list li a:hover { text-decoration: underline; }
+
+.notebooklm-note { background: var(--purple-bg); border: 2px solid #c4b5fd; border-radius: 12px; padding: 20px 24px; margin-bottom: 22px; }
+.notebooklm-note h3 { font-size: 1rem; color: var(--purple); margin-bottom: 8px; }
+.notebooklm-note p { font-size: 0.88rem; color: #4c1d95; }
+
+.footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 32px; padding: 20px; border-top: 1px solid var(--border); }
+
+@media (max-width: 640px) {
+  .container { padding: 16px 12px 60px; }
+  .hero { padding: 28px 20px; } .hero h1 { font-size: 1.5rem; }
+  .section { padding: 20px 16px; }
+  .chart-label { width: 80px; font-size: 0.75rem; }
+  .chart-bar { font-size: 0.68rem; padding: 0 6px; }
+  .rec-cards { grid-template-columns: 1fr; }
+  .num-cards { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1>AI Agent 工具性價比研究 2026</h1>
+  <p class="sub">7 款主流 Coding Agent · 定價 · 功能 · 學習曲線全比較</p>
+  <div class="meta-row">
+    <span>📅 2026-05-28</span>
+    <span>📊 13 個來源</span>
+    <span class="badge">🧠 NotebookLM 版</span>
+    <span>📦 Full Mode</span>
+  </div>
+</div>
+
+<div class="notebooklm-note">
+  <h3>🧠 本報告使用 NotebookLM 做 Source Grounding</h3>
+  <p>所有定價、功能、學習曲線 claims 均經過 NotebookLM 問答驗證，每條答案有 source citation 指返原始網頁段落。相比純 web scraping，NotebookLM 幫我哋發現咗一個關鍵糾正：<strong>Claude 官方比較表顯示 Free tier 有「Claude Code ✓」，但 NotebookLM 分析實際頁面內容後指出 Free plan 並不包含 Claude Code</strong>——需要 Pro（$20/月）或以上。</p>
+</div>
+
+<div class="num-cards">
+  <div class="num-card"><div class="big">$0</div><div class="label">3 款有真正免費 tier</div></div>
+  <div class="num-card"><div class="big">$10-20</div><div class="label">主流 agent 入場月費</div></div>
+  <div class="num-card"><div class="big">2 款</div><div class="label">開源 · BYO-model</div></div>
+  <div class="num-card"><div class="big">✗</div><div class="label">Claude Free ≠ 有 agent</div></div>
+</div>
+
+<!-- PRICING -->
+<div class="section">
+  <h2>💰 定價一覽</h2>
+  <p style="color:var(--muted);font-size:0.88rem;margin-bottom:16px">數據經 NotebookLM 驗證 <a href="#source-S1" class="tag tag-source">[S1]</a><a href="#source-S2" class="tag tag-source">[S2]</a><a href="#source-S3" class="tag tag-source">[S3]</a><a href="#source-S4" class="tag tag-source">[S4]</a><a href="#source-S5" class="tag tag-source">[S5]</a></p>
+  <div class="chart">
+    <div class="chart-row">
+      <div class="chart-label">GitHub Copilot</div>
+      <div class="chart-bar-wrap"><div class="chart-bar low" style="width:50%">Pro $10/月</div><div class="chart-bar var" style="width:50%">用量計費 · completions 無限</div></div>
+      <div class="chart-extra">← 最平</div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">Claude Code</div>
+      <div class="chart-bar-wrap"><div class="chart-bar free" style="width:20%">$0</div><div class="chart-bar low" style="width:45%">Pro $20</div><div class="chart-bar high" style="width:35%">Max $100-200</div></div>
+      <div class="chart-extra">agent: Pro+</div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">Cursor</div>
+      <div class="chart-bar-wrap"><div class="chart-bar free" style="width:16%">$0</div><div class="chart-bar low" style="width:34%">Pro $20</div><div class="chart-bar mid" style="width:25%">Pro+ $60</div><div class="chart-bar high" style="width:25%">Ultra $200</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">Windsurf</div>
+      <div class="chart-bar-wrap"><div class="chart-bar free" style="width:20%">$0</div><div class="chart-bar low" style="width:40%">Pro $20</div><div class="chart-bar high" style="width:40%">Max $200</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">OpenAI Codex</div>
+      <div class="chart-bar-wrap"><div class="chart-bar low" style="width:50%">Plus $20</div><div class="chart-bar high" style="width:50%">Pro $200</div></div>
+      <div class="chart-extra">內建 ChatGPT</div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">Aider</div>
+      <div class="chart-bar-wrap"><div class="chart-bar var" style="width:100%">開源 · BYO API（DeepSeek ~$0.30-1.00/日）</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">Cline</div>
+      <div class="chart-bar-wrap"><div class="chart-bar var" style="width:100%">開源 · BYO API · IDE 擴充套件</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURE MATRIX -->
+<div class="section">
+  <h2>🧩 功能矩陣 + 學習曲線</h2>
+  <div class="matrix">
+    <table>
+      <tr><th>維度</th><th>Copilot</th><th>Claude Code</th><th>Cursor</th><th>Windsurf</th><th>Codex</th><th>Aider</th><th>Cline</th></tr>
+      <tr><td>入門月費</td><td style="color:var(--green);font-weight:700">$10</td><td class="no">$20 起</td><td class="yes">$0</td><td class="yes">$0</td><td class="no">$20 起</td><td class="yes">$0</td><td class="yes">$0</td></tr>
+      <tr><td>Agent 多檔編輯</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓ Composer</td><td class="yes">✓ Cascade</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr><td>Cloud Agents</td><td class="no">—</td><td class="limited">⚠️ 未驗證</td><td class="yes">✓ Pro+</td><td class="limited">Devin</td><td class="yes">✓ Cloud</td><td class="no">—</td><td class="yes">✓ 排程</td></tr>
+      <tr><td>MCP / Plugin</td><td class="no">—</td><td class="yes">✓ MCP</td><td class="yes">✓ MCP</td><td class="no">—</td><td class="yes">✓ Plugins</td><td class="no">—</td><td class="yes">✓ MCP+</td></tr>
+      <tr><td>多模型</td><td class="yes">4 家+</td><td class="limited">Anthropic</td><td class="yes">Frontier</td><td class="yes">Premium</td><td class="limited">OpenAI</td><td class="yes">任何</td><td class="yes">15+</td></tr>
+      <tr><td>IDE 整合</td><td class="yes">VS/JB</td><td class="yes">VS/JB</td><td class="yes">自家</td><td class="yes">自家</td><td class="yes">自家</td><td class="no">終端</td><td class="yes">VS/JB</td></tr>
+      <tr style="background:#fffbeb"><td style="font-weight:700">學習曲線</td><td style="color:var(--green);font-weight:700">★☆☆ 最低</td><td style="color:var(--orange)">★★☆ 中等</td><td style="color:var(--green)">★☆☆ 低</td><td style="color:var(--green)">★☆☆ 低</td><td style="color:var(--orange)">★★☆</td><td style="color:var(--red)">★★★ 高</td><td style="color:var(--green)">★☆☆ 低</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- RECOMMENDATIONS -->
+<div class="section">
+  <h2>🎯 按需求推薦（含學習曲線）</h2>
+  <div class="rec-cards">
+    <div class="rec-card p1">
+      <div class="rec-who">🟢 初學者 / 輕度日常開發</div>
+      <div class="rec-tool">GitHub Copilot</div>
+      <div class="rec-price">Pro $10/月</div>
+      <div class="rec-why">最平入場、零學習成本。直接外掛 IDE，inline 自動補齊。Code completions 無限、唔扣 AI credits。每一美元回報最高。</div>
+      <div class="rec-curve">🎓 學習曲線：★☆☆ 幾乎零</div>
+    </div>
+    <div class="rec-card p2">
+      <div class="rec-who">🔵 專業開發 · 跨檔案重構</div>
+      <div class="rec-tool">Cursor 或 Windsurf</div>
+      <div class="rec-price">Pro $20/月</div>
+      <div class="rec-why">如果你熟 VS Code，兩者無縫接軌。Composer / Cascade 幫你自動讀 codebase、跨檔案修改。Cloud agents 可背景跑 task。省下嘅時間遠超額外 $10。</div>
+      <div class="rec-curve">🎓 學習曲線：★☆☆ VS Code 用戶零門檻</div>
+    </div>
+    <div class="rec-card p5">
+      <div class="rec-who">🔷 ChatGPT 生態用戶</div>
+      <div class="rec-tool">OpenAI Codex</div>
+      <div class="rec-price">內建 Plus $20/月 起</div>
+      <div class="rec-why">如果你已係 ChatGPT Plus 用戶，Codex 係零額外成本。Plus 每 5 小時 30-150 則訊息；Pro $200/月有 300-1,500 則。</div>
+      <div class="rec-curve">🎓 學習曲線：★★☆ CLI + Web</div>
+    </div>
+    <div class="rec-card p4">
+      <div class="rec-who">🟠 Claude 重度用戶 · 深度 Reasoning</div>
+      <div class="rec-tool">Claude Code</div>
+      <div class="rec-price">Pro $20/月 · Max $100-200/月</div>
+      <div class="rec-why">需要 Opus 級深度 reasoning？Free plan 唔包 Claude Code——要 Pro 起跳。Max plan 有 5-20x 用量 + 持久記憶 + 優先存取。</div>
+      <div class="rec-curve">🎓 學習曲線：★★☆ CLI + IDE</div>
+    </div>
+    <div class="rec-card p3">
+      <div class="rec-who">🟣 資深工程師 · 終極自控</div>
+      <div class="rec-tool">Cline（IDE）或 Aider（終端）</div>
+      <div class="rec-price">開源 $0 + 自備 API</div>
+      <div class="rec-why"><strong>Cline</strong>：VS Code 擴充，視覺化審批，15+ provider，門檻低。<strong>Aider</strong>：純終端 CLI，學習曲線高但極靈活，配 DeepSeek API 每日成本可低至 $0.30-1.00。</div>
+      <div class="rec-curve">🎓 Cline ★☆☆ / Aider ★★★</div>
+    </div>
+  </div>
+</div>
+
+<!-- KEY INSIGHTS -->
+<div class="section">
+  <h2>💡 四個關鍵發現</h2>
+  <div class="insight i1">
+    <strong style="color:var(--red)">① Claude Free 唔包 Claude Code——NotebookLM 幫我哋發現嘅</strong>
+    <p>Claude 官方比較表 Free 欄有「Claude Code ✓」，但 NotebookLM 分析實際頁面內容後指出：<strong>Free plan 並不包含 Claude Code</strong>，需要 Pro（$20/月）或以上。呢個係純 web scraping 好易中嘅伏。<a href="#source-S1" class="tag tag-source">[S1]</a> <span class="tag tag-nb">[NotebookLM]</span></p>
+  </div>
+  <div class="insight i2">
+    <strong style="color:var(--green)">② Copilot $10/月係 hidden champion</strong>
+    <p>Copilot Pro 只需 $10/月，completions 無限，零學習成本，支援所有主流 IDE。對初學者同日常輕度開發嚟講，係每美元回報最高嘅工具。<a href="#source-S3" class="tag tag-source">[S3]</a></p>
+  </div>
+  <div class="insight i3">
+    <strong style="color:var(--accent)">③ $20/月係 agentic IDE 嘅 magic number</strong>
+    <p>Cursor Pro、Windsurf Pro、Claude Code Pro、Codex Plus 全部 ~$20/月。呢個 tier 嘅分別唔係價錢，而係功能取向——Cursor 強 MCP/skills、Windsurf 強 Cascade/Devin、Claude 強 reasoning、Codex 強 ChatGPT 整合。<a href="#source-S2" class="tag tag-source">[S2]</a><a href="#source-S4" class="tag tag-source">[S4]</a></p>
+  </div>
+  <div class="insight i4">
+    <strong style="color:var(--purple)">④ 開源 ≠ 免費——但你控制成本</strong>
+    <p>Aider + DeepSeek API 每日可低至 $0.30-1.00，對比任何 $20/月訂閱都平。但 Aider 學習曲線高（純 CLI），Cline 係 IDE 擴充就易好多。揀邊個睇你願意投入幾多學習成本。</p>
+  </div>
+</div>
+
+<!-- GAPS -->
+<div class="section">
+  <h2>⚠️ 已知缺口</h2>
+  <div class="gap-item gap-yellow"><strong>🟡 Copilot Free tier</strong> — 官方 billing page 未有完整 Free tier 配額說明。</div>
+  <div class="gap-item gap-yellow"><strong>🟡 Codex Plus/Go 確切價格</strong> — 部分價格來自第三方來源，未經官方頁面直接確認。</div>
+  <div class="gap-item gap-yellow"><strong>🟡 Kiro / Antigravity</strong> — 2026 新選手，NotebookLM 亦未有相關來源。</div>
+</div>
+
+<!-- SOURCES -->
+<div class="section">
+  <h2>📚 資料來源（13 個 — 含 NotebookLM 發現嘅新來源）</h2>
+  <p style="color:var(--muted);font-size:0.84rem;margin-bottom:14px">
+    綠色 = 我哋提供嘅原始來源 · 紫色 = NotebookLM 搜尋發現嘅額外來源
+  </p>
+  <ul class="src-list">
+    <li id="source-S1"><span class="src-id">[S1]</span> <strong>Claude 官方定價</strong> — <a href="https://claude.com/pricing" target="_blank" rel="noopener">claude.com/pricing</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S2"><span class="src-id">[S2]</span> <strong>Cursor 官方定價</strong> — <a href="https://cursor.com/pricing" target="_blank" rel="noopener">cursor.com/pricing</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S3"><span class="src-id">[S3]</span> <strong>GitHub Copilot 計費文檔</strong> — <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing" target="_blank" rel="noopener">docs.github.com</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S4"><span class="src-id">[S4]</span> <strong>Windsurf 官方定價</strong> — <a href="https://windsurf.com/pricing" target="_blank" rel="noopener">windsurf.com/pricing</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S5"><span class="src-id">[S5]</span> <strong>OpenAI Codex 官方定價</strong> — <a href="https://chatgpt.com/codex/pricing/" target="_blank" rel="noopener">chatgpt.com/codex/pricing</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S6"><span class="src-id">[S6]</span> <strong>Aider GitHub README</strong> — <a href="https://github.com/Aider-AI/aider" target="_blank" rel="noopener">github.com/Aider-AI/aider</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S7"><span class="src-id">[S7]</span> <strong>Cline GitHub README</strong> — <a href="https://github.com/cline/cline" target="_blank" rel="noopener">github.com/cline/cline</a> <span class="src-tier">Primary</span></li>
+    <li id="source-S8" class="nb"><span class="src-id">[S8]</span> <strong>FreeAcademy — Claude Code 比較</strong> — freeacademy.ai <span class="src-tier">Practitioner · NotebookLM 發現</span></li>
+    <li id="source-S9" class="nb"><span class="src-id">[S9]</span> <strong>Spectrum AI Lab — 定價比較</strong> — spectrumailab.com <span class="src-tier">Practitioner · NotebookLM 發現</span></li>
+    <li id="source-S10" class="nb"><span class="src-id">[S10]</span> <strong>CloudZero — Windsurf 定價分析</strong> — cloudzero.com <span class="src-tier">Practitioner · NotebookLM 發現</span></li>
+    <li id="source-S11" class="nb"><span class="src-id">[S11]</span> <strong>NxCode — Copilot vs Cursor 2026</strong> — nxcode.io <span class="src-tier">Practitioner · NotebookLM 發現</span></li>
+    <li id="source-S12" class="nb"><span class="src-id">[S12]</span> <strong>MorphLLM — Aider vs Cline</strong> — morphllm.com <span class="src-tier">Practitioner · NotebookLM 發現</span></li>
+    <li id="source-S13" class="nb"><span class="src-id">[S13]</span> <strong>UserJot — Codex 定價資料</strong> — userjot.com <span class="src-tier">Practitioner · NotebookLM 發現</span></li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p>Generated by <strong>Research Pack Skill</strong> (Full Mode · NotebookLM GUI) · 2026-05-28</p>
+  <p style="margin-top:4px">Crawl4AI 初步搜尋 + NotebookLM Source Grounding · 13 sources · 8 Q&A verified</p>
+  <p style="margin-top:4px;color:var(--purple)">🧠 本報告用 NotebookLM 消除咗 1 個關鍵幻覺：Claude Free ≠ Claude Code</p>
+  <p style="margin-top:12px;font-size:0.78rem"><code>04_Artifacts/skill-runs/research-pack-skill/20260528-044716-ai-agent-research/</code></p>
+</div>
+
+</div>
+</body>
+</html>

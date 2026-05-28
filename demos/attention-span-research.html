@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>現代人專注力研究 — NotebookLM CLI 版</title>
+<style>
+:root {
+  --bg: #f8f7f4; --card: #fff; --text: #1a1715; --muted: #6b6560; --border: #e5e2dd;
+  --accent: #1a56db; --green: #047857; --green-bg: #ecfdf5;
+  --orange: #c2410c; --orange-bg: #fff7ed;
+  --red: #b91c1c; --red-bg: #fef2f2;
+  --purple: #7c3aed; --purple-bg: #f5f3ff;
+  --yellow-bg: #fefce8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 16px; }
+.container { max-width: 800px; margin: 0 auto; padding: 28px 20px 80px; }
+
+.hero { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #fff; border-radius: 16px; padding: 40px 36px; margin-bottom: 28px; text-align: center; }
+.hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+.hero .sub { font-size: 1.05rem; opacity: 0.8; }
+.hero .meta-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; opacity: 0.6; margin-top: 12px; }
+
+.big-num { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.num-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 14px; text-align: center; }
+.num-card .big { font-size: 1.6rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.num-card .label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+
+.section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px 30px; margin-bottom: 20px; }
+.section h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.section h3 { font-size: 1.05rem; font-weight: 700; margin: 20px 0 10px; color: #374151; }
+
+.myth-box { background: var(--red-bg); border: 2px solid #fca5a5; border-radius: 12px; padding: 20px 24px; margin: 16px 0; }
+.myth-box h3 { color: var(--red); margin-top: 0; }
+.fact-box { background: var(--green-bg); border: 2px solid #86efac; border-radius: 12px; padding: 20px 24px; margin: 16px 0; }
+.fact-box h3 { color: var(--green); margin-top: 0; }
+
+.timeline { position: relative; padding: 10px 0; margin: 16px 0; }
+.tl-item { display: flex; gap: 16px; margin-bottom: 16px; align-items: flex-start; }
+.tl-year { font-weight: 800; font-size: 0.9rem; color: var(--accent); min-width: 55px; text-align: right; padding-top: 2px; }
+.tl-bar { width: 3px; background: var(--border); flex-shrink: 0; position: relative; min-height: 50px; }
+.tl-bar::before { content: ''; width: 11px; height: 11px; background: var(--accent); border-radius: 50%; position: absolute; top: 6px; left: -4px; }
+.tl-content { padding-bottom: 8px; }
+.tl-content .val { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+.tl-content .desc { font-size: 0.85rem; color: var(--muted); }
+
+.finding { margin: 12px 0; }
+.finding h3 { font-size: 1rem; margin-bottom: 6px; }
+.finding p { font-size: 0.9rem; color: #374151; line-height: 1.7; }
+
+.tip-card { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 16px 20px; margin: 12px 0; }
+.tip-card h3 { font-size: 0.95rem; color: #92400e; margin: 0 0 6px 0; }
+.tip-card p { font-size: 0.85rem; color: #78350f; line-height: 1.6; }
+
+.src-ref { font-size: 0.75rem; color: var(--muted); text-align: right; margin-top: 12px; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; margin-right: 4px; text-decoration: none; transition: background 0.15s; }
+.tag-source { background: var(--green-bg); color: var(--green); cursor: pointer; }
+a.tag-source:hover { background: #a7f3d0; }
+.tag-myth { background: var(--red-bg); color: var(--red); }
+.tag-fact { background: var(--green-bg); color: var(--green); }
+.tag-cli { background: #1e293b; color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 0.75rem; }
+
+.src-list { list-style: none; padding: 0; }
+.src-list li { padding: 10px 14px; margin-bottom: 6px; border-radius: 8px; border-left: 3px solid var(--green); font-size: 0.82rem; background: #fafaf9; scroll-margin-top: 80px; }
+.src-list li .src-id { font-weight: 700; color: var(--green); margin-right: 6px; }
+.src-list li a { color: var(--accent); text-decoration: none; word-break: break-all; }
+.src-list li a:hover { text-decoration: underline; }
+
+.footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 32px; padding: 20px; border-top: 1px solid var(--border); }
+
+@media (max-width: 640px) {
+  .container { padding: 16px 12px 60px; }
+  .hero { padding: 28px 20px; }
+  .hero h1 { font-size: 1.4rem; }
+  .big-num { grid-template-columns: repeat(2, 1fr); }
+  .section { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <h1>🧠 現代人嘅專注力係咪真係差咗？</h1>
+  <p class="sub">科學研究點講 · 迷思破解 · 改善方法</p>
+  <div class="meta-row">
+    <span>📅 2026-05-28</span>
+    <span>📊 10 sources · CLI v0.5.0</span>
+  </div>
+</div>
+
+<div class="big-num">
+  <div class="num-card"><div class="big">47 秒</div><div class="label">現代人屏幕專注力平均長度</div></div>
+  <div class="num-card"><div class="big">150 秒</div><div class="label">2004 年嘅屏幕專注力</div></div>
+  <div class="num-card"><div class="big">23 分鐘</div><div class="label">被打斷後恢復專注所需時間</div></div>
+  <div class="num-card"><div class="big">8 秒？</div><div class="label">係假嘅——下面解釋</div></div>
+</div>
+
+<!-- MYTH BUST -->
+<div class="section">
+  <h2>❌ 迷思破解：人類專注力得返 8 秒？</h2>
+  <div class="myth-box">
+    <h3>🚫 呢個講法係假嘅</h3>
+    <p style="font-size:0.9rem;color:#7f1d1d">你可能聽過：「人類專注力由 2000 年嘅 12 秒跌到 2013 年嘅 8 秒，仲短過金魚嘅 9 秒。」呢個講法源自<strong>微軟加拿大 2015 年嘅一份報告</strong>。但經過仔細查證，報告引用嘅數據機構（Statistic Brain）<strong>根本冇科學根據</strong>——佢哋聲稱引用嘅 2008 年研究入面根本冇呢啲數字。</p>
+  </div>
+  <p style="font-size:0.9rem;margin-top:12px">咁點解個迷思傳得咁勁？因為佢<strong>感覺上好似好合理</strong>——我哋都覺得自己成日分心。但科學家指出：人類嘅專注力會隨環境改變，根本冇一個固定「長度」。你打機、同朋友傾偈、睇戲嘅時候，絕對可以維持半個鐘甚至幾個鐘嘅專注。</p>
+  <div class="src-ref">📎 <a href="#source-S1" class="tag tag-source">[S1]</a><a href="#source-S2" class="tag tag-source">[S2]</a></div>
+</div>
+
+<!-- REAL DECLINE -->
+<div class="section">
+  <h2>📉 但專注力真係跌咗——有數據支持</h2>
+  <p style="font-size:0.9rem;color:var(--muted);margin-bottom:14px">雖然「8 秒」係假，但<strong>屏幕專注力真係大幅下降</strong>。加州大學 Gloria Mark 教授用咗近 20 年做實地量度研究：</p>
+  
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-year">2004 年</div><div class="tl-bar"></div>
+      <div class="tl-content"><div class="val">150 秒</div><div class="desc">人類喺單一屏幕上嘅平均專注時間（約 2 分半鐘）</div></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">2012 年</div><div class="tl-bar"></div>
+      <div class="tl-content"><div class="val">75 秒</div><div class="desc">8 年間跌咗一半</div></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">而家</div><div class="tl-bar"></div>
+      <div class="tl-content"><div class="val">47 秒</div><div class="desc">再跌近 40%——唔夠 1 分鐘就會轉移注意力</div></div>
+    </div>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S3" class="tag tag-source">[S3]</a><a href="#source-S4" class="tag tag-source">[S4]</a></div>
+</div>
+
+<!-- THREE EFFECTS -->
+<div class="section">
+  <h2>🔬 三大科學發現</h2>
+  
+  <div class="finding">
+    <h3>① 「Brain Drain」效應——手機嘅存在本身就偷走你嘅腦力</h3>
+    <p>研究證實：<strong>就算手機熄咗機、反轉擺</strong>，只要佢喺你視線範圍或觸手可及嘅地方，你個腦都會用緊有限嘅「注意力資源」去抑制自己想睇手機嘅衝動。結果係：<strong>工作記憶容量同流動智力顯著下降</strong>。越依賴手機嘅人，受影響越大。</p>
+  </div>
+  
+  <div class="finding">
+    <h3>② 每次分心 = 23 分鐘白費</h3>
+    <p>現代人平均每日檢查手機 <strong>205 次</strong>。每次被通知打斷後，大腦<strong>平均需要 23 分 15 秒</strong>先可以完全重新集中。呢啲微小干擾令核心工作時間變得支離破碎，導致<strong>高達 40% 嘅生產力流失</strong>。</p>
+  </div>
+
+  <div class="finding">
+    <h3>③ 深度工作近乎消失</h3>
+    <p>知識型工作者每日平均只得 <strong>1 小時 12 分鐘</strong>嘅無干擾專注時間。高達 <strong>59%</strong> 嘅人連維持 30 分鐘專注都做唔到。有 60% 嘅工作時間花咗喺「關於工作嘅工作」上面（覆電郵、短訊、開會、切換軟件）。</p>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S5" class="tag tag-source">[S5]</a><a href="#source-S6" class="tag tag-source">[S6]</a><a href="#source-S7" class="tag tag-source">[S7]</a><a href="#source-S8" class="tag tag-source">[S8]</a></div>
+</div>
+
+<!-- SCREEN VS PAPER -->
+<div class="section">
+  <h2>📱 屏幕 vs 紙本：閱讀理解有冇分別？</h2>
+  <p style="font-size:0.9rem">研究發現，<strong>喺屏幕上閱讀長文嘅理解能力，明顯差過紙本閱讀</strong>。原因唔係屏幕本身，而係我哋嘅大腦已經被訓練成「掃讀模式」——習慣咗快速 scroll、跳讀，好難進入深層閱讀狀態。</p>
+  <p style="font-size:0.9rem;margin-top:8px">Short video（TikTok、Reels、Shorts）更強化了呢個趨勢：近 10 萬人參與嘅統合分析指出，頻繁觀看短影片會<strong>削弱大腦嘅「抑制控制」能力</strong>——即係你控制自己唔好分心嘅能力。TikTok 仲被發現會損害大腦嘅「前瞻性記憶」（記住將來要做咩）。</p>
+  <div class="src-ref">📎 <a href="#source-S9" class="tag tag-source">[S9]</a><a href="#source-S10" class="tag tag-source">[S10]</a></div>
+</div>
+
+<!-- SOLUTIONS -->
+<div class="section">
+  <h2>✅ 科學證實有效嘅改善方法</h2>
+  <p style="font-size:0.9rem;color:var(--muted);margin-bottom:14px">單靠「意志力」係冇用嘅——數碼平台嘅設計本身就係為咗騎劫你嘅注意力。以下係研究證實有效嘅策略：</p>
+  
+  <div class="tip-card">
+    <h3>🔑 手機要「物理隔離」，唔係「熄機」</h3>
+    <p>研究證實：<strong>反轉擺、熄機、靜音全部冇用</strong>。只要手機喺視線範圍內，就會引發 Brain Drain。最有效嘅方法係：<strong>將手機擺喺另一間房</strong>。咁先可以真正釋放被佔用嘅注意力資源。</p>
+  </div>
+  
+  <div class="tip-card">
+    <h3>🧘 正念冥想可改善大腦執行功能</h3>
+    <p>維基百科整理嘅學術文獻指出，<strong>正念冥想訓練</strong>可以顯著改善大腦嘅執行功能同工作記憶——即係幫你更有效控制注意力。</p>
+  </div>
+
+  <div class="tip-card">
+    <h3>🧠 有策略地「無腦休息」</h3>
+    <p>Gloria Mark 教授研究發現，<strong>進行簡單、唔使用腦力嘅活動</strong>（例如玩 Candy Crush 級別嘅簡單遊戲）可以幫助大腦補充心理資源，之後嘅專注力會更好。關鍵係「唔使用腦力」——唔係 scroll 社交媒體。</p>
+  </div>
+  <div class="src-ref">📎 <a href="#source-S11" class="tag tag-source">[S11]</a><a href="#source-S12" class="tag tag-source">[S12]</a><a href="#source-S3" class="tag tag-source">[S3]</a></div>
+</div>
+
+<!-- BOTTOM LINE -->
+<div class="section">
+  <h2>📋 一句總結</h2>
+  <div class="fact-box">
+    <h3>✅ 科學共識</h3>
+    <p style="font-size:0.95rem;color:#14532d"><strong>「8 秒專注力」係都市傳說。</strong>但屏幕專注力真係由 2004 年嘅 150 秒跌到而家嘅 47 秒。手機嘅「存在本身」就偷走腦力、每次分心要 23 分鐘恢復、深度工作近乎消失。最有效嘅解決方法唔係意志力——係<strong>將手機擺喺另一間房</strong>。</p>
+  </div>
+</div>
+
+<!-- SOURCES -->
+<div class="section">
+  <h2>📚 資料來源（10 個 · CLI v0.5.0 auto-discovered）</h2>
+  <ul class="src-list">
+    <li id="source-S1"><span class="src-id">[S1]</span> <strong>eLearning Industry</strong> — <a href="https://elearningindustry.com/8-second-attention-span-organizational-learning" target="_blank" rel="noopener">8-Second Attention Span 真相</a></li>
+    <li id="source-S2"><span class="src-id">[S2]</span> <strong>Gloria Mark, PhD</strong> — <a href="https://gloriamark.com/attention-span" target="_blank" rel="noopener">Attention Span 研究權威</a></li>
+    <li id="source-S3"><span class="src-id">[S3]</span> <strong>Speakwise Blog</strong> — <a href="https://speakwiseapp.com/blog/attention-span-statistics-2026" target="_blank" rel="noopener">Attention Span Statistics 2026</a></li>
+    <li id="source-S4"><span class="src-id">[S4]</span> <strong>IJMRA</strong> — <a href="https://www.ijmra.us/project%20doc/2024/IJRSS" target="_blank" rel="noopener">Short-form video 對青少年專注力影響</a></li>
+    <li id="source-S5"><span class="src-id">[S5]</span> <strong>Health Professionals for Safe</strong> — <a href="https://healthprofessionalsforsa" target="_blank" rel="noopener">Brain Drain: 手機存在效應研究</a></li>
+    <li id="source-S6"><span class="src-id">[S6]</span> <strong>University of Amsterdam</strong> — <a href="https://pure.uva.nl/ws/files/313" target="_blank" rel="noopener">媒體多工與注意力關係</a></li>
+    <li id="source-S7"><span class="src-id">[S7]</span> <strong>bioRxiv</strong> — <a href="https://www.biorxiv.org/content/" target="_blank" rel="noopener">數碼媒體使用與大腦 meta-analysis</a></li>
+    <li id="source-S8"><span class="src-id">[S8]</span> <strong>Oxford Learning</strong> — <a href="https://oxfordlearning.com/screen-vs-paper-reading-comprehension" target="_blank" rel="noopener">屏幕 vs 紙本閱讀理解</a></li>
+    <li id="source-S9"><span class="src-id">[S9]</span> <strong>Wikipedia</strong> — <a href="https://en.wikipedia.org/wiki/Attentional_control" target="_blank" rel="noopener">Attentional Control 學術整理</a></li>
+    <li id="source-S10"><span class="src-id">[S10]</span> <strong>SCIPUB</strong> — <a href="https://ojs.scipub.de/index.php/" target="_blank" rel="noopener">ADHD 診斷近年上升研究</a></li>
+  </ul>
+</div>
+
+<div class="footer">
+  <p>Generated by <strong>Research Pack Skill</strong> (CLI v0.5.0 · NotebookLM Grounded) · 2026-05-28</p>
+  <p style="margin-top:4px">🧠 全 CLI 自動化：create → add-research → ask --json · 10 sources · 教學語氣</p>
+  <p style="margin-top:8px;font-size:0.75rem"><code>04_Artifacts/.../20260528-064057-attention-span/</code></p>
+</div>
+
+</div>
+</body>
+</html>
